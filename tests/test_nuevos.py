@@ -61,3 +61,30 @@ def test_uniforme_y_ucb1_gastan_el_presupuesto():
     assert g == 160
     _, g2, m = ucb1(pasa, list(range(16)), 160, 100, random.Random(1))
     assert g2 == 160 and min(m) >= 1
+
+
+# ---------------------------------------------------------------- casos de control de la guía
+def test_control_sh_280376_y_841428():
+    """n0 = 1, n = 100: 32 768 configuraciones -> 280 376; 98 304 -> 841 428."""
+    from src.busqueda import costo_successive_halving, successive_halving
+    assert costo_successive_halving(32768, 1, 100) == 280376
+    assert costo_successive_halving(98304, 1, 100) == 841428
+    o = OraculoSintetico({**{r: 8 for r in RANURAS_DOC}, "temperatura": 3}, 100, semilla=1)
+    import itertools
+    cands = [dict(zip(RAN, t)) for t in itertools.product(*([range(8)] * 5), range(3))]
+    r = successive_halving(Consultor(o.evaluar, o.instancias), cands, 1, n_max=100)
+    assert sum(x["candidatos"] * x["n_r"] for x in r.detalle["rondas"]) == 841428
+
+
+def test_nodos_del_backtracking_sin_poda():
+    """Peor caso: sum(k^j, j<=5) nodos sin temperatura y sum(k^j, j<=5) + 3k^5 con ella."""
+    from src.busqueda import backtracking
+    import math as m
+    k, n = 3, 10
+    o = OraculoSintetico({**{r: k for r in RANURAS_DOC}, "temperatura": 3}, n, semilla=1)
+    for ran, base, esperado in ((RANURAS_DOC, {"temperatura": 0}, sum(k**j for j in range(6))),
+                                (RAN, {}, sum(k**j for j in range(6)) + 3 * k**5)):
+        c = Consultor(o.evaluar, o.instancias)
+        cota = lambda p, c=c: (c.medir(p, n), m.inf)[1]
+        r = backtracking(c, o.opciones, cota, base=base, ranuras=ran, n=n)
+        assert r.detalle["nodos"] == esperado and r.detalle["podas"] == 0

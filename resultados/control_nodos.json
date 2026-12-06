@@ -1,0 +1,46 @@
+[
+ {
+  "espacio": "32768 (T=0,0)",
+  "C": 32768,
+  "n": 100,
+  "nodos_teoricos_peor": 37449,
+  "peor": {
+   "nodos": 37449,
+   "hojas": 32768,
+   "podas": 0,
+   "generaciones": 3744800,
+   "precision": 0.7,
+   "tiempo_s": 2.433313099998486
+  },
+  "poda": {
+   "nodos": 13,
+   "hojas": 8,
+   "podas": 28,
+   "generaciones": 4000,
+   "precision": 0.7,
+   "tiempo_s": 0.0023177000002760906
+  }
+ },
+ {
+  "espacio": "98304 (T=0,0/0,3/0,7)",
+  "C": 98304,
+  "n": 100,
+  "nodos_teoricos_peor": 135753,
+  "peor": {
+   "nodos": 135753,
+   "hojas": 98304,
+   "podas": 0,
+   "generaciones": 13575200,
+   "precision": 1.0,
+   "tiempo_s": 9.237091200000577
+  },
+  "poda": {
+   "nodos": 9,
+   "hojas": 3,
+   "podas": 35,
+   "generaciones": 4300,
+   "precision": 1.0,
+   "tiempo_s": 0.0023197999980766326
+  }
+ }
+]

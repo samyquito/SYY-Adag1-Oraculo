@@ -1,0 +1,406 @@
+{
+ "par_inicial": {
+  "rol": 4,
+  "estrategia": 4
+ },
+ "optimo": {
+  "rol": 0,
+  "estrategia": 3,
+  "precision": 1.0
+ },
+ "coordenadas": {
+  "semillas": 20,
+  "se_quedan_en_el_par": 20,
+  "llegan_al_optimo": 0,
+  "precision_media": 0.87,
+  "corridas": [
+   {
+    "semilla": 0,
+    "se_queda_en_el_par": true,
+    "pasadas": 3,
+    "generaciones": 8200,
+    "precision_inicio": 0.19,
+    "precision_real": 0.87,
+    "tiempo_s": 0.010727500000939472
+   },
+   {
+    "semilla": 1,
+    "se_queda_en_el_par": true,
+    "pasadas": 2,
+    "generaciones": 7300,
+    "precision_inicio": 0.2,
+    "precision_real": 0.87,
+    "tiempo_s": 0.006911500000569504
+   },
+   {
+    "semilla": 2,
+    "se_queda_en_el_par": true,
+    "pasadas": 2,
+    "generaciones": 7300,
+    "precision_inicio": 0.2,
+    "precision_real": 0.87,
+    "tiempo_s": 0.009137299999565585
+   },
+   {
+    "semilla": 3,
+    "se_queda_en_el_par": true,
+    "pasadas": 2,
+    "generaciones": 7300,
+    "precision_inicio": 0.35,
+    "precision_real": 0.87,
+    "tiempo_s": 0.007048100000247359
+   },
+   {
+    "semilla": 4,
+    "se_queda_en_el_par": true,
+    "pasadas": 2,
+    "generaciones": 6600,
+    "precision_inicio": 0.28,
+    "precision_real": 0.87,
+    "tiempo_s": 0.0070320000013452955
+   },
+   {
+    "semilla": 5,
+    "se_queda_en_el_par": true,
+    "pasadas": 2,
+    "generaciones": 7300,
+    "precision_inicio": 0.18,
+    "precision_real": 0.87,
+    "tiempo_s": 0.006490799998573493
+   },
+   {
+    "semilla": 6,
+    "se_queda_en_el_par": true,
+    "pasadas": 2,
+    "generaciones": 6600,
+    "precision_inicio": 0.22,
+    "precision_real": 0.87,
+    "tiempo_s": 0.007070600000588456
+   },
+   {
+    "semilla": 7,
+    "se_queda_en_el_par": true,
+    "pasadas": 2,
+    "generaciones": 7300,
+    "precision_inicio": 0.28,
+    "precision_real": 0.87,
+    "tiempo_s": 0.007393100000626873
+   },
+   {
+    "semilla": 8,
+    "se_queda_en_el_par": true,
+    "pasadas": 2,
+    "generaciones": 7300,
+    "precision_inicio": 0.27,
+    "precision_real": 0.87,
+    "tiempo_s": 0.007156600000598701
+   },
+   {
+    "semilla": 9,
+    "se_queda_en_el_par": true,
+    "pasadas": 2,
+    "generaciones": 7300,
+    "precision_inicio": 0.28,
+    "precision_real": 0.87,
+    "tiempo_s": 0.007525199998781318
+   },
+   {
+    "semilla": 10,
+    "se_queda_en_el_par": true,
+    "pasadas": 2,
+    "generaciones": 7300,
+    "precision_inicio": 0.2,
+    "precision_real": 0.87,
+    "tiempo_s": 0.0072335999975621235
+   },
+   {
+    "semilla": 11,
+    "se_queda_en_el_par": true,
+    "pasadas": 2,
+    "generaciones": 7300,
+    "precision_inicio": 0.18,
+    "precision_real": 0.87,
+    "tiempo_s": 0.006746799997927155
+   },
+   {
+    "semilla": 12,
+    "se_queda_en_el_par": true,
+    "pasadas": 2,
+    "generaciones": 6600,
+    "precision_inicio": 0.47,
+    "precision_real": 0.87,
+    "tiempo_s": 0.007149100001697661
+   },
+   {
+    "semilla": 13,
+    "se_queda_en_el_par": true,
+    "pasadas": 2,
+    "generaciones": 6600,
+    "precision_inicio": 0.26,
+    "precision_real": 0.87,
+    "tiempo_s": 0.006612199998926371
+   },
+   {
+    "semilla": 14,
+    "se_queda_en_el_par": true,
+    "pasadas": 2,
+    "generaciones": 7300,
+    "precision_inicio": 0.24,
+    "precision_real": 0.87,
+    "tiempo_s": 0.007344100002228515
+   },
+   {
+    "semilla": 15,
+    "se_queda_en_el_par": true,
+    "pasadas": 2,
+    "generaciones": 6600,
+    "precision_inicio": 0.41,
+    "precision_real": 0.87,
+    "tiempo_s": 0.006255100000998937
+   },
+   {
+    "semilla": 16,
+    "se_queda_en_el_par": true,
+    "pasadas": 2,
+    "generaciones": 6600,
+    "precision_inicio": 0.36,
+    "precision_real": 0.87,
+    "tiempo_s": 0.007015399998635985
+   },
+   {
+    "semilla": 17,
+    "se_queda_en_el_par": true,
+    "pasadas": 2,
+    "generaciones": 7300,
+    "precision_inicio": 0.29,
+    "precision_real": 0.87,
+    "tiempo_s": 0.007122400002117502
+   },
+   {
+    "semilla": 18,
+    "se_queda_en_el_par": true,
+    "pasadas": 2,
+    "generaciones": 6600,
+    "precision_inicio": 0.42,
+    "precision_real": 0.87,
+    "tiempo_s": 0.008500399999320507
+   },
+   {
+    "semilla": 19,
+    "se_queda_en_el_par": true,
+    "pasadas": 2,
+    "generaciones": 7300,
+    "precision_inicio": 0.26,
+    "precision_real": 0.87,
+    "tiempo_s": 0.007636000002094079
+   }
+  ]
+ },
+ "recocido": {
+  "semillas": 20,
+  "llegan_al_optimo": 2,
+  "precision_media": 0.883,
+  "corridas": [
+   {
+    "semilla": 0,
+    "final_rol_estrategia": [
+     4,
+     4
+    ],
+    "precision_real": 0.87,
+    "generaciones": 16100,
+    "tiempo_s": 0.4894285000009404
+   },
+   {
+    "semilla": 1,
+    "final_rol_estrategia": [
+     4,
+     4
+    ],
+    "precision_real": 0.87,
+    "generaciones": 13700,
+    "tiempo_s": 0.4873780000016268
+   },
+   {
+    "semilla": 2,
+    "final_rol_estrategia": [
+     0,
+     3
+    ],
+    "precision_real": 1.0,
+    "generaciones": 5300,
+    "tiempo_s": 0.5101615999992646
+   },
+   {
+    "semilla": 3,
+    "final_rol_estrategia": [
+     4,
+     4
+    ],
+    "precision_real": 0.87,
+    "generaciones": 5100,
+    "tiempo_s": 0.5043756999984907
+   },
+   {
+    "semilla": 4,
+    "final_rol_estrategia": [
+     4,
+     4
+    ],
+    "precision_real": 0.87,
+    "generaciones": 11200,
+    "tiempo_s": 0.5006604000009247
+   },
+   {
+    "semilla": 5,
+    "final_rol_estrategia": [
+     4,
+     4
+    ],
+    "precision_real": 0.87,
+    "generaciones": 14100,
+    "tiempo_s": 0.49074779999864404
+   },
+   {
+    "semilla": 6,
+    "final_rol_estrategia": [
+     4,
+     4
+    ],
+    "precision_real": 0.87,
+    "generaciones": 14700,
+    "tiempo_s": 0.481575800000428
+   },
+   {
+    "semilla": 7,
+    "final_rol_estrategia": [
+     4,
+     4
+    ],
+    "precision_real": 0.87,
+    "generaciones": 13300,
+    "tiempo_s": 0.4860225000011269
+   },
+   {
+    "semilla": 8,
+    "final_rol_estrategia": [
+     4,
+     4
+    ],
+    "precision_real": 0.87,
+    "generaciones": 14000,
+    "tiempo_s": 0.4864524000004167
+   },
+   {
+    "semilla": 9,
+    "final_rol_estrategia": [
+     4,
+     4
+    ],
+    "precision_real": 0.87,
+    "generaciones": 11600,
+    "tiempo_s": 0.4874318000001949
+   },
+   {
+    "semilla": 10,
+    "final_rol_estrategia": [
+     4,
+     4
+    ],
+    "precision_real": 0.87,
+    "generaciones": 22700,
+    "tiempo_s": 0.4862182999968354
+   },
+   {
+    "semilla": 11,
+    "final_rol_estrategia": [
+     0,
+     3
+    ],
+    "precision_real": 1.0,
+    "generaciones": 14200,
+    "tiempo_s": 0.5090015999994648
+   },
+   {
+    "semilla": 12,
+    "final_rol_estrategia": [
+     4,
+     4
+    ],
+    "precision_real": 0.87,
+    "generaciones": 15100,
+    "tiempo_s": 0.4891433999982837
+   },
+   {
+    "semilla": 13,
+    "final_rol_estrategia": [
+     4,
+     4
+    ],
+    "precision_real": 0.87,
+    "generaciones": 8800,
+    "tiempo_s": 0.4991917999977886
+   },
+   {
+    "semilla": 14,
+    "final_rol_estrategia": [
+     4,
+     4
+    ],
+    "precision_real": 0.87,
+    "generaciones": 21600,
+    "tiempo_s": 0.5085322999984783
+   },
+   {
+    "semilla": 15,
+    "final_rol_estrategia": [
+     4,
+     4
+    ],
+    "precision_real": 0.87,
+    "generaciones": 6000,
+    "tiempo_s": 0.4927508000000671
+   },
+   {
+    "semilla": 16,
+    "final_rol_estrategia": [
+     4,
+     4
+    ],
+    "precision_real": 0.87,
+    "generaciones": 13600,
+    "tiempo_s": 0.49297890000161715
+   },
+   {
+    "semilla": 17,
+    "final_rol_estrategia": [
+     4,
+     4
+    ],
+    "precision_real": 0.87,
+    "generaciones": 10400,
+    "tiempo_s": 0.5880844999992405
+   },
+   {
+    "semilla": 18,
+    "final_rol_estrategia": [
+     4,
+     4
+    ],
+    "precision_real": 0.87,
+    "generaciones": 11900,
+    "tiempo_s": 0.5561262000010174
+   },
+   {
+    "semilla": 19,
+    "final_rol_estrategia": [
+     4,
+     4
+    ],
+    "precision_real": 0.87,
+    "generaciones": 14500,
+    "tiempo_s": 0.4986951000028057
+   }
+  ]
+ }
+}

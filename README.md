@@ -44,7 +44,7 @@ el ascenso por coordenadas y el backtracking agotaron el presupuesto antes de te
     │   ├── busqueda.py           # backtracking, halving y coordenadas
     │   ├── nuevos.py             # recocido simulado, reparto uniforme, UCB1 y oráculo con interacciones
     │   └── oraculo_sintetico.py  # oráculo simulado para pruebas
-    ├── tests/                # 50 pruebas sin GPU
+    ├── tests/                # 52 pruebas sin GPU
     ├── resultados/           # corrida real (registro_*.json) y experimentos sintéticos (e*.json)
     ├── figuras/              # figuras de la segunda entrega
     └── docs/
@@ -76,7 +76,10 @@ Sobre la solución base se agregaron:
      `{"temperatura": 0.0}`), lo que permite tratar la temperatura como un nivel más del árbol.
 - `experimentos.py` y `experimentos.ipynb`: tiempo frente a tamaño, cociente t/f, pendiente
   log-log, convergencia con el mismo B y comparación del reparto con 20 semillas.
-- `tests/test_nuevos.py`: 5 pruebas nuevas (50 en total).
+  3. `successive_halving` y `costo_successive_halving`: cada ronda conserva
+     `max(1, ⌊|vivos|/2⌋)` configuraciones (antes ⌈·⌉). Con 98 304 configuraciones esto da el
+     control 841 428 de la guía; con 32 768 (potencia de 2) no cambia nada (280 376).
+- `tests/test_nuevos.py`: 7 pruebas nuevas (52 en total), dos de ellas sobre los controles.
 
 Todos los experimentos usan instancias sintéticas con semilla fija, por lo que los conteos
 de generaciones son exactamente reproducibles. Los tiempos dependen de la máquina, pero el
@@ -93,12 +96,27 @@ cociente t/f debe mantenerse aproximadamente constante.
 Pruebas con el oráculo sintético, sin GPU:
 
     pip install pytest
-    python -m pytest              # 50 pruebas, menos de 1 s
+    python -m pytest              # 52 pruebas, unos segundos
 
 Experimentos de la segunda entrega, en CPU:
 
     pip install pytest numpy matplotlib
     python experimentos.py        # unos minutos; escribe resultados/e*.json y figuras/*.png
+
+### Casos de control de la segunda entrega (semilla fija, CPU)
+
+Cada comando escribe su resultado, tiempo y traza en `resultados/control_*.json` y los imprime.
+
+| Control (guía G1) | Comando | Resultado esperado | Archivo |
+| --- | --- | --- | --- |
+| Eliminación sucesiva, n0 = 1, n = 100, 32 768 configuraciones (T = 0,0) | `python experimentos.py c_sh` | 280 376 consultas | `control_sh.json` |
+| Ídem con 98 304 configuraciones (T = 0,0, 0,3 y 0,7) | `python experimentos.py c_sh` | 841 428 consultas | `control_sh.json` |
+| Backtracking: nodos visitados con 32 768 y 98 304 configuraciones | `python experimentos.py c_nodos` | peor caso 37 449 y 135 753 nodos; con poda admisible 13 y 9 | `control_nodos.json` |
+| Contraejemplo del descenso por coordenadas desde (A1, B1) frente al recocido | `python experimentos.py c_contra` | el descenso se queda en (A1, B1) en 20/20 semillas | `control_contraejemplo.json` |
+| UCB1 frente a reparto uniforme, 6 valores de B, 100 repeticiones | `python experimentos.py e4` | tabla en `e4_reparto.json` | `e4_reparto.json` |
+
+Los demás experimentos (tiempo frente a tamaño, al menos 5 tamaños por algoritmo):
+`python experimentos.py e1 e2 e3 e3c`. Sin argumentos se corre todo.
 
 Búsqueda real: abrir `notebooks/01_busqueda.ipynb` en Colab con GPU T4 y seguir sus
 secciones. Los resultados quedan en Drive, en `oraculo_g01/`.

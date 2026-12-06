@@ -187,13 +187,15 @@ def costo_successive_halving(candidatos, n0, n_max=None, reutiliza=False):
 
     Con `reutiliza=False` y `|C| = 2^R` sin tope da `|C|·n0·log2|C|`. Con
     `reutiliza=True` cada ronda paga solo las instancias nuevas, como `Consultor`.
+    Cada ronda conserva `max(1, ⌊|vivos|/2⌋)` configuraciones; con `|C| = 98 304`,
+    `n0 = 1` y `n_max = 100` el consumo es 841 428 (con 32 768 son 280 376).
     """
     vivos, r, total, previo = candidatos, 0, 0, 0
     while vivos > 1:
         n_r = n0 * 2**r if n_max is None else min(n0 * 2**r, n_max)
         total += vivos * (n_r - previo if reutiliza else n_r)
         previo = n_r
-        vivos = math.ceil(vivos / 2)
+        vivos = max(1, vivos // 2)
         r += 1
     return total
 
@@ -228,8 +230,9 @@ def muestrear_configs(opciones, tamano, semilla=0, ranuras=RANURAS, temperaturas
 def successive_halving(consultor, candidatos, n0, n_max=None):
     """Divide y vencerás por rondas, con tope `n_r = min(n0·2^r, n_max)`.
 
-    El tope es necesario: sin él, `n_r` supera las instancias disponibles. Los
-    empates conservan el orden de la ronda anterior.
+    El tope es necesario: sin él, `n_r` supera las instancias disponibles. Cada ronda
+    conserva `max(1, ⌊|vivos|/2⌋)` configuraciones, la misma regla de
+    `costo_successive_halving`. Los empates conservan el orden de la ronda anterior.
     """
     n_max = len(consultor.instancias) if n_max is None else min(n_max, len(consultor.instancias))
     vivos = [dict(c) for c in candidatos]
@@ -244,7 +247,7 @@ def successive_halving(consultor, candidatos, n0, n_max=None):
             medidas = [(c, consultor.medir(c, n_r)) for c in vivos]
             medidas.sort(key=lambda par: par[1].precision, reverse=True)
             ultimas = {_clave(c): m.precision for c, m in medidas}
-            vivos = [c for c, _ in medidas[: math.ceil(len(vivos) / 2)]]
+            vivos = [c for c, _ in medidas[: max(1, len(vivos) // 2)]]
             rondas.append(
                 {"ronda": r, "n_r": n_r, "candidatos": len(medidas), "mejor": medidas[0][1].precision}
             )

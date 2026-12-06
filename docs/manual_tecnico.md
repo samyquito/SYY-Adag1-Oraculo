@@ -49,7 +49,7 @@ El código no copia `oraculo.py`. Los algoritmos reciben una función `evaluar(c
 | Función | Idea | Condición de parada | Costo sin caché |
 | --- | --- | --- | --- |
 | `ascenso_coordenadas` | Mejora una ranura a la vez | Pasada sin mejora, `max_pasadas` o fin de `B` | `O(I · n · Σ k_i)` |
-| `successive_halving` | Duplica instancias y conserva la mitad mejor, con tope `n_r ≤ n` | Queda un candidato o fin de `B` | `O(|C| · n0 · min(log|C|, log(n/n0)))` |
+| `successive_halving` | Duplica instancias y conserva `max(1, ⌊\|vivos\|/2⌋)` de las mejores, con tope `n_r ≤ n` | Queda un candidato o fin de `B` | `O(|C| · n0 · min(log|C|, log(n/n0)))` |
 | `backtracking` | Recorre el árbol y poda por cota superior | Árbol recorrido o fin de `B` | `n · Σ_{j=1..d} k^j` en el peor caso |
 
 ### Estructuras de datos
@@ -134,3 +134,12 @@ Colab con GPU T4, modelo `qwen17b`, velocidad 0,50 generaciones/s, `B` = 1803 po
 La configuración de Successive Halving es la de `entrega.json`. En validación obtuvo 11,5% (10 de 87). No hubo descartes por trazas porque ninguna ranura completa superó `PISO` = 10%.
 
 **Pendiente:** confirmar el formato de los datos privados.
+
+## Segunda entrega: módulos y formatos nuevos
+
+- `src/nuevos.py`: `recocido_simulado`, `reparto_uniforme`, `ucb1` y `OraculoInteracciones`.
+- `experimentos.py`: validación experimental y casos de control (`c_sh`, `c_nodos`, `c_contra`, `e4`).
+- `resultados/control_sh.json`: por espacio (32 768 y 98 304), consumo por rondas, fórmula, valor de la guía, tiempo y traza de cada ronda (`ronda`, `n_r`, `candidatos`, `mejor`).
+- `resultados/control_nodos.json`: nodos, hojas, podas y generaciones del backtracking, en el peor caso y con poda.
+- `resultados/control_contraejemplo.json`: 20 semillas de descenso por coordenadas y de recocido desde el par trampa.
+- `resultados/e*.json`: tamaños, generaciones, tiempos y ajuste (`c`, pendiente medida y teórica) de cada experimento.

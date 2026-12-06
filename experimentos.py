@@ -3,6 +3,7 @@
 Todo corre en CPU con oráculos sintéticos y semillas fijas:
     python experimentos.py            # todos los experimentos
     python experimentos.py e1 e4      # solo algunos
+    python experimentos.py c_sh c_nodos c_contra   # casos de control de la guía
 Escribe resultados/*.json y figuras/*.png.
 
 Para cada algoritmo se mide el tiempo real (time.perf_counter, mediana de 3
@@ -10,6 +11,7 @@ repeticiones) con al menos 5 tamaños crecientes, y se compara con la función t
 f(·) deducida en el informe: se ajusta c = mediana(t/f), se grafica t frente a c·f, el
 cociente t/f y la pendiente log-log.
 """
+import itertools
 import json
 import math
 import random
@@ -176,9 +178,9 @@ def e2():
             key = tuple(cfg.values())
             if key not in vistos:
                 vistos.add(key); cands.append(cfg)
-        R = math.ceil(math.log2(C))
+        R = math.floor(math.log2(C))  # rondas con la regla max(1, floor(v/2))
         n_max = n0 * 2**(R - 1)
-        f_eval = costo_successive_halving(C, n0) + n_max
+        f_eval = costo_successive_halving(C, n0)
         f_formula = C * n0 * R
 
         def corrida():
@@ -203,7 +205,7 @@ def e2():
     filas_n = []
     for n in (64, 128, 256, 512, 1024, 2048):
         filas_n.append({"n": n, "gen_sin_cache": costo_successive_halving(C, n0, n_max=n),
-                        "C_n0_R": C * n0 * math.ceil(math.log2(C))})
+                        "C_n0_R": C * n0 * math.floor(math.log2(C))})
     out = {"por_C": filas, "por_n": filas_n,
            "ajuste": dict(zip(("c", "pend_med", "pend_teo"), aj))}
     json.dump(out, open(RES / "e2_halving.json", "w"), indent=1)
@@ -350,7 +352,7 @@ def e3_convergencia(semillas=20, B=20000, n=50, tau0=0.05, alfa=0.998):
 
 
 # ---------------------------------------------------------------- E4 reparto
-def e4(semillas=20, K=64, n=400):
+def e4(semillas=100, K=64, n=400):
     k = 8
     opc = {**{r: k for r in RANURAS_DOC}, "temperatura": 3}
     budgets = [K * m for m in (2, 4, 8, 16, 32, 64)]
@@ -386,7 +388,7 @@ def e4(semillas=20, K=64, n=400):
                 nr = min(n0 * 2**r, n)
                 gasto += len(vivos) * (nr - previo)
                 med = sorted(vivos, key=lambda q: -sum(tabla[q][orden[i]] for i in range(nr)))
-                vivos = med[: math.ceil(len(vivos) / 2)]
+                vivos = med[: max(1, len(vivos) // 2)]
                 previo, r = nr, r + 1
             datos["Successive Halving"][B].append((verdad[vivos[0]], mejor, gasto))
         print("E4 semilla", s)
@@ -443,8 +445,103 @@ def e4(semillas=20, K=64, n=400):
     return out
 
 
+# ---------------------------------------------------------------- casos de control (guía)
+def _lista(c):
+    return [dict(zip(RAN, t)) for t in c]
+
+
+def control_sh():
+    """Eliminación sucesiva con n0 = 1 y n = 100: 280 376 consultas con 32 768
+    configuraciones (T = 0,0) y 841 428 con 98 304 (T = 0,0, 0,3 y 0,7)."""
+    n0, n, k = 1, 100, 8
+    o = OraculoSintetico({**{r: k for r in RANURAS_DOC}, "temperatura": 3}, n, semilla=1)
+    filas = []
+    for nombre, nt, esperado in (("32768 (T=0,0)", 1, 280376), ("98304 (T=0,0/0,3/0,7)", 3, 841428)):
+        cands = _lista(itertools.product(*([range(k)] * 5), range(nt)))
+        c = Consultor(o.evaluar, o.instancias)
+        t0 = time.perf_counter()
+        r = successive_halving(c, cands, n0, n_max=n)
+        t = time.perf_counter() - t0
+        rondas = r.detalle["rondas"]
+        consumo = sum(x["candidatos"] * x["n_r"] for x in rondas)
+        filas.append({"espacio": nombre, "C": len(cands), "n0": n0, "n": n,
+                      "consumo_rondas": consumo, "formula": costo_successive_halving(len(cands), n0, n),
+                      "esperado_guia": esperado, "coincide": consumo == esperado,
+                      "generaciones_con_cache": c.generaciones, "rondas": len(rondas),
+                      "tiempo_s": t, "traza_rondas": rondas})
+        print("CONTROL SH", {k_: v for k_, v in filas[-1].items() if k_ != "traza_rondas"})
+    json.dump(filas, open(RES / "control_sh.json", "w"), indent=1)
+    return filas
+
+
+def control_nodos(n=100):
+    """Backtracking (referencia exacta): nodos visitados con 32 768 y 98 304
+    configuraciones, en el peor caso (cota que nunca poda) y con poda admisible."""
+    k, filas = 8, []
+    o = OraculoSintetico({**{r: k for r in RANURAS_DOC}, "temperatura": 3}, n, semilla=1)
+    for nombre, ran, base, nt in (("32768 (T=0,0)", RANURAS_DOC, {"temperatura": 0}, 1),
+                                  ("98304 (T=0,0/0,3/0,7)", RAN, {}, 3)):
+        fila = {"espacio": nombre, "C": nt * k**5, "n": n,
+                "nodos_teoricos_peor": sum(k**j for j in range(len(ran))) + nt * k**5
+                if nt > 1 else sum(k**j for j in range(len(ran) + 1))}
+        for modo in ("peor", "poda"):
+            c = Consultor(o.evaluar, o.instancias)
+            cota = (lambda p, c=c: (c.medir(p, n), math.inf)[1]) if modo == "peor"                 else cota_parcial(c, n)
+            t0 = time.perf_counter()
+            r = backtracking(c, o.opciones, cota, base=base, ranuras=ran, n=n)
+            fila[modo] = {"nodos": r.detalle["nodos"], "hojas": r.detalle["hojas"],
+                          "podas": r.detalle["podas"], "generaciones": c.generaciones,
+                          "precision": r.precision, "tiempo_s": time.perf_counter() - t0}
+        print("CONTROL NODOS", fila)
+        filas.append(fila)
+    json.dump(filas, open(RES / "control_nodos.json", "w"), indent=1)
+    return filas
+
+
+def control_contraejemplo(n=100, semillas=20):
+    """Descenso por coordenadas desde el par trampa (A1, B1) = (rol a0, estrategia b0),
+    con las demás ranuras al azar: ninguna coordenada de rol o estrategia mejora por
+    separado y el descenso se queda en (A1, B1). El recocido simulado parte del mismo
+    punto; se cuenta en cuántas semillas llega al óptimo global (garantía asintótica)."""
+    k = 8
+    o = OraculoInteracciones({**{r: k for r in RANURAS_DOC}, "temperatura": 3}, n, semilla=100,
+                             dano=0.3, trampa=0.3, dano_trampa=0.05)
+    cd, sa = [], []
+    for sem in range(semillas):
+        rng = random.Random(sem)
+        ini = {q: rng.randrange(len(o.opciones[q])) for q in RAN}
+        ini["rol"], ini["estrategia"] = o.a0, o.b0
+        c = Consultor(o.evaluar, o.instancias)
+        t0 = time.perf_counter()
+        r = ascenso_coordenadas(c, o.opciones, ini, ranuras=RAN, max_pasadas=50, n=n)
+        cd.append({"semilla": sem, "se_queda_en_el_par": (r.mejor["rol"], r.mejor["estrategia"]) == (o.a0, o.b0),
+                   "pasadas": len(r.detalle["pasadas"]), "generaciones": c.generaciones,
+                   "precision_inicio": o.precision_real(ini), "precision_real": o.precision_real(r.mejor),
+                   "tiempo_s": time.perf_counter() - t0})
+        c2 = Consultor(o.evaluar, o.instancias)
+        t0 = time.perf_counter()
+        r2 = recocido_simulado(c2, o.opciones, ini, RAN, n=n, iteraciones=6000, tau0=0.05,
+                               alfa=0.998, semilla=sem)
+        sa.append({"semilla": sem, "final_rol_estrategia": [r2.mejor["rol"], r2.mejor["estrategia"]],
+                   "precision_real": o.precision_real(r2.mejor), "generaciones": c2.generaciones,
+                   "tiempo_s": time.perf_counter() - t0})
+    opt = o.precision_real(o.optimo)
+    out = {"par_inicial": {"rol": o.a0, "estrategia": o.b0},
+           "optimo": {"rol": o.optimo["rol"], "estrategia": o.optimo["estrategia"], "precision": opt},
+           "coordenadas": {"semillas": semillas, "se_quedan_en_el_par": sum(x["se_queda_en_el_par"] for x in cd),
+                           "llegan_al_optimo": sum(x["precision_real"] == opt for x in cd),
+                           "precision_media": statistics.mean(x["precision_real"] for x in cd), "corridas": cd},
+           "recocido": {"semillas": semillas, "llegan_al_optimo": sum(x["precision_real"] == opt for x in sa),
+                        "precision_media": statistics.mean(x["precision_real"] for x in sa), "corridas": sa}}
+    print("CONTROL CONTRAEJEMPLO", out["par_inicial"], out["optimo"],
+          {m: {k_: v for k_, v in out[m].items() if k_ != "corridas"} for m in ("coordenadas", "recocido")})
+    json.dump(out, open(RES / "control_contraejemplo.json", "w"), indent=1)
+    return out
+
+
 if __name__ == "__main__":
-    todos = {"e1": e1, "e2": e2, "e3": e3, "e3c": e3_convergencia, "e4": e4}
+    todos = {"e1": e1, "e2": e2, "e3": e3, "e3c": e3_convergencia, "e4": e4,
+             "c_sh": control_sh, "c_nodos": control_nodos, "c_contra": control_contraejemplo}
     pedidos = sys.argv[1:] or list(todos)
     for p in pedidos:
         t0 = time.time()
