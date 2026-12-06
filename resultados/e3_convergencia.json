@@ -1,0 +1,30 @@
+{
+ "B": 20000,
+ "n": 50,
+ "tau0": 0.05,
+ "alfa": 0.998,
+ "resumen": {
+  "Descenso por coordenadas": {
+   "media": 0.881,
+   "desv": 0.15728636304524304,
+   "optimo_global": 1,
+   "semillas": 20,
+   "gen_media": 4462.5
+  },
+  "Recocido simulado": {
+   "media": 0.937,
+   "desv": 0.0617332973362026,
+   "optimo_global": 8,
+   "semillas": 20,
+   "gen_media": 7977.5
+  },
+  "Successive Halving + temperatura": {
+   "media": 0.703,
+   "desv": 0.1092291169972549,
+   "optimo_global": 1,
+   "semillas": 20,
+   "gen_media": 13440
+  }
+ },
+ "coordenadas_en_trampa": 18
+}

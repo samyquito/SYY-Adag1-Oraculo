@@ -6,7 +6,8 @@ Búsqueda de la mejor configuración de prompt para un LLM: se elige un índice
 de rol, estrategia, formato, estilo y cierre, más la temperatura, buscando
 maximizar la precisión con un presupuesto limitado de consultas al modelo.
 
-> **Estado:** primera entrega. Búsqueda real completada en Colab (T4, `qwen17b`).
+> **Estado:** segunda entrega (semanas 7-10), en la rama `segunda-entrega`. La primera entrega
+> sigue en la rama `solucion-base`. Búsqueda real completada en Colab (T4, `qwen17b`).
 
 ## Resultado
 
@@ -34,14 +35,18 @@ el ascenso por coordenadas y el backtracking agotaron el presupuesto antes de te
     ├── README.md
     ├── requirements.txt
     ├── entrega.json          # mejor configuración encontrada
+    ├── experimentos.py       # validación experimental de la segunda entrega (CPU)
+    ├── experimentos.ipynb    # el mismo flujo en notebook
     ├── notebooks/
     │   ├── 01_busqueda.ipynb     # cómo se obtuvo la configuración
     │   └── 02_evaluacion.ipynb   # carga entrega.json y evalúa
     ├── src/
     │   ├── busqueda.py           # backtracking, halving y coordenadas
+    │   ├── nuevos.py             # recocido simulado, reparto uniforme, UCB1 y oráculo con interacciones
     │   └── oraculo_sintetico.py  # oráculo simulado para pruebas
-    ├── tests/                # pruebas sin GPU
-    ├── resultados/           # registros por método, caché, resumen y gráfica
+    ├── tests/                # 50 pruebas sin GPU
+    ├── resultados/           # corrida real (registro_*.json) y experimentos sintéticos (e*.json)
+    ├── figuras/              # figuras de la segunda entrega
     └── docs/
         ├── manual_tecnico.docx   # manual técnico (documento formal)
         ├── manual_tecnico.md     # versión web del manual
@@ -57,6 +62,26 @@ el ascenso por coordenadas y el backtracking agotaron el presupuesto antes de te
 | [`docs/manual_tecnico.docx`](docs/manual_tecnico.docx) | Manual técnico: entorno, arquitectura, funcionamiento, uso, validación, límites y solución de problemas |
 | `docs/manual_tecnico.md` | Versión web del manual técnico |
 
+## Segunda entrega: cambios y experimentos
+
+Sobre la solución base se agregaron:
+
+- `src/nuevos.py`: recocido simulado (variante de la sección 4.5), reparto uniforme y
+  UCB1 (Algoritmo 4), y `OraculoInteracciones`, un oráculo sintético con interacción entre
+  rol y estrategia que produce un óptimo local para el descenso por coordenadas.
+- Cambios en `src/busqueda.py`:
+  1. `ascenso_coordenadas`: si el presupuesto se agota a mitad de una categoría, adopta la
+     mejor opción ya medida cuando supera a la actual (antes la descartaba).
+  2. `backtracking`: `base={}` ahora se respeta (antes se reemplazaba por
+     `{"temperatura": 0.0}`), lo que permite tratar la temperatura como un nivel más del árbol.
+- `experimentos.py` y `experimentos.ipynb`: tiempo frente a tamaño, cociente t/f, pendiente
+  log-log, convergencia con el mismo B y comparación del reparto con 20 semillas.
+- `tests/test_nuevos.py`: 5 pruebas nuevas (50 en total).
+
+Todos los experimentos usan instancias sintéticas con semilla fija, por lo que los conteos
+de generaciones son exactamente reproducibles. Los tiempos dependen de la máquina, pero el
+cociente t/f debe mantenerse aproximadamente constante.
+
 ## Entorno
 
 - Pruebas locales: Python 3.12 (probado con 3.12.5), sin GPU.
@@ -68,7 +93,12 @@ el ascenso por coordenadas y el backtracking agotaron el presupuesto antes de te
 Pruebas con el oráculo sintético, sin GPU:
 
     pip install pytest
-    python -m pytest
+    python -m pytest              # 50 pruebas, menos de 1 s
+
+Experimentos de la segunda entrega, en CPU:
+
+    pip install pytest numpy matplotlib
+    python experimentos.py        # unos minutos; escribe resultados/e*.json y figuras/*.png
 
 Búsqueda real: abrir `notebooks/01_busqueda.ipynb` en Colab con GPU T4 y seguir sus
 secciones. Los resultados quedan en Drive, en `oraculo_g01/`.

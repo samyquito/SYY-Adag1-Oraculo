@@ -1,6 +1,10 @@
 # Pruebas locales (sin GPU)
 pytest>=8
 
+# Experimentos sintéticos en CPU (segunda entrega)
+numpy
+matplotlib
+
 # Búsqueda en Colab con GPU T4
 torch
 transformers

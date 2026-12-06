@@ -139,6 +139,7 @@ def ascenso_coordenadas(consultor, opciones, inicial, ranuras=RANURAS, max_pasad
     pasadas, descartes = [], []
     agotado = False
     mejor_precision = None
+    en_curso = None
 
     try:
         mejor_precision = consultor.medir(actual, n).precision
@@ -146,6 +147,7 @@ def ascenso_coordenadas(consultor, opciones, inicial, ranuras=RANURAS, max_pasad
             cambios = 0
             for ranura in ranuras:
                 medidas = {}
+                en_curso = (ranura, medidas)
                 for opcion in activas[ranura]:
                     medidas[opcion] = consultor.medir({**actual, ranura: opcion}, n)
                 ganadora = max(medidas, key=lambda o: medidas[o].precision)
@@ -165,6 +167,14 @@ def ascenso_coordenadas(consultor, opciones, inicial, ranuras=RANURAS, max_pasad
                 break
     except PresupuestoAgotado:
         agotado = True
+        # Corrección (26-nov): si B se agota a mitad de una ranura, se adopta la mejor
+        # opción ya medida en esa ranura cuando supera estrictamente a la actual.
+        if en_curso is not None and en_curso[1] and mejor_precision is not None:
+            ranura, medidas = en_curso
+            ganadora = max(medidas, key=lambda o: medidas[o].precision)
+            if medidas[ganadora].precision > mejor_precision:
+                actual[ranura] = ganadora
+                mejor_precision = medidas[ganadora].precision
 
     return ResultadoBusqueda(
         "ascenso_coordenadas", actual, mejor_precision if mejor_precision is not None else 0.0,
@@ -271,7 +281,7 @@ def backtracking(consultor, opciones, cota, base=None, ranuras=RANURAS, n=None):
     se exploran de mayor a menor cota. Es exacto si la cota es admisible y no se
     agota el presupuesto.
     """
-    base = dict(base or {"temperatura": 0.0})
+    base = dict(base) if base is not None else {"temperatura": 0.0}
     estado = {"mejor": None, "precision": -1.0, "nodos": 0, "hojas": 0, "podas": 0}
 
     def explorar(parcial, profundidad):
