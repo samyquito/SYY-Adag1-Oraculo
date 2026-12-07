@@ -321,6 +321,192 @@ def backtracking(consultor, opciones, cota, base=None, ranuras=RANURAS, n=None):
     )
 
 
+def elegir_opciones(parcial, ranura, opciones, cota, es_ultima):
+    """Ordena las opciones de la categoría que el árbol está expandiendo.
+
+    Si aún quedan ranuras por decidir, los hijos se ordenan de mayor a menor
+    cota (en empate se respeta el índice original). En la última ranura no se
+    calcula cota: se expanden todas, en el orden de `opciones`.
+    """
+    hijos = [{**parcial, ranura: o} for o in opciones[ranura]]
+    if not es_ultima:
+        return sorted(
+            ((cota(h), i, h) for i, h in enumerate(hijos)),
+            reverse=True,
+            key=lambda t: (t[0], -t[1]),
+        )
+    return [(math.inf, i, h) for i, h in enumerate(hijos)]
+
+
+def _valores_de(ranura, mejor, opciones):
+    """Valores con los que se puede cambiar `ranura` en la ganadora del árbol."""
+    if ranura in opciones:
+        return list(opciones[ranura])
+    if ranura == "temperatura":
+        actual = mejor.get("temperatura")
+        if isinstance(actual, float) or actual in TEMPERATURAS:
+            return list(TEMPERATURAS)
+        return [0, 1, 2]
+    raise KeyError(ranura)
+
+
+def _trepar_una_ranura(consultor, mejor, precision, opciones, ranuras, n):
+    """Regla 1: acepta el primer cambio de un solo índice que suba la precisión."""
+    ranuras_todas = list(ranuras)
+    if "temperatura" in mejor and "temperatura" not in ranuras_todas:
+        ranuras_todas = ranuras_todas + ["temperatura"]
+    for ranura in ranuras_todas:
+        for valor in _valores_de(ranura, mejor, opciones):
+            if valor == mejor.get(ranura):
+                continue
+            candidata = {**mejor, ranura: valor}
+            medida = consultor.medir(candidata, n)
+            if medida.precision > precision:
+                return candidata, medida.precision, True
+    return mejor, precision, False
+
+
+def backtracking_reglas(
+    consultor, opciones, cota, base=None, ranuras=RANURAS, n=None,
+    regla1=False, regla2=False, regla3=False,
+):
+    """Backtracking de la entrega, con las reglas de la sustentación individual.
+
+    `backtracking` no se modifica: los controles y las demás variantes siguen
+    iguales. Las banderas van apagadas por defecto; con las tres en `False` el
+    resultado coincide con `backtracking`. Se pueden encender por separado o
+    las tres a la vez.
+
+    - Regla 2: en cada categoría se siguen solo las dos opciones de mejor cota.
+    - Regla 3: los índices de la primera categoría se parten en dos grupos; se
+      corre el árbol en cada uno y se queda la mejor configuración.
+    - Regla 1: sobre la ganadora del árbol se prueba cambiar un solo índice
+      (temperatura incluida) y se acepta si la precisión sube, hasta que ningún
+      cambio mejore.
+
+    Si el consultor agota el presupuesto, se interrumpe con limpieza y se
+    devuelve la mejor configuración ya medida (`agotado=True`).
+    """
+    base = dict(base) if base is not None else {"temperatura": 0.0}
+    estado = {"mejor": None, "precision": -1.0, "nodos": 0, "hojas": 0, "podas": 0}
+
+    def explorar(parcial, profundidad, opciones_nivel):
+        estado["nodos"] += 1
+        if profundidad == len(ranuras):
+            estado["hojas"] += 1
+            precision = consultor.medir(parcial, n).precision
+            if precision > estado["precision"]:
+                estado["mejor"], estado["precision"] = dict(parcial), precision
+            return
+        ranura = ranuras[profundidad]
+        hijos = elegir_opciones(
+            parcial, ranura, opciones_nivel, cota, profundidad + 1 == len(ranuras),
+        )
+        if regla2 and hijos:
+            hijos = hijos[:2]
+        for valor, _, hijo in hijos:
+            if valor <= estado["precision"]:
+                estado["podas"] += 1
+                continue
+            explorar(hijo, profundidad + 1, opciones_nivel)
+
+    def un_arbol(opciones_nivel):
+        local = {"mejor": None, "precision": -1.0, "nodos": 0, "hojas": 0, "podas": 0}
+        estado.update(local)
+        explorar(base, 0, opciones_nivel)
+        return {
+            "mejor": dict(estado["mejor"]) if estado["mejor"] is not None else None,
+            "precision": estado["precision"],
+            "nodos": estado["nodos"],
+            "hojas": estado["hojas"],
+            "podas": estado["podas"],
+        }
+
+    agotado = False
+    grupos = []
+    global_mejor, global_prec = None, -1.0
+    nodos = hojas = podas = 0
+    en_grupo = False
+
+    def incorporar():
+        nonlocal global_mejor, global_prec, nodos, hojas, podas
+        nodos += estado["nodos"]
+        hojas += estado["hojas"]
+        podas += estado["podas"]
+        if estado["mejor"] is not None and estado["precision"] > global_prec:
+            global_mejor = dict(estado["mejor"])
+            global_prec = estado["precision"]
+
+    try:
+        if regla3:
+            valores = list(opciones[ranuras[0]])
+            mitad = len(valores) // 2
+            for grupo in (valores[:mitad], valores[mitad:]):
+                if not grupo:
+                    continue
+                opciones_grupo = dict(opciones)
+                opciones_grupo[ranuras[0]] = grupo
+                en_grupo = True
+                un_arbol(opciones_grupo)
+                en_grupo = False
+                grupos.append(
+                    {
+                        "mejor": dict(estado["mejor"]) if estado["mejor"] is not None else None,
+                        "precision": estado["precision"],
+                        "nodos": estado["nodos"],
+                        "hojas": estado["hojas"],
+                        "podas": estado["podas"],
+                        "tamano": len(grupo),
+                    }
+                )
+                incorporar()
+            estado.update(
+                mejor=global_mejor, precision=global_prec,
+                nodos=nodos, hojas=hojas, podas=podas,
+            )
+        else:
+            un_arbol(opciones)
+
+        if regla1 and estado["mejor"] is not None:
+            mejoro = True
+            while mejoro:
+                estado["mejor"], estado["precision"], mejoro = _trepar_una_ranura(
+                    consultor, estado["mejor"], estado["precision"],
+                    opciones, ranuras, n,
+                )
+    except PresupuestoAgotado:
+        agotado = True
+        if regla3 and en_grupo:
+            # El presupuesto se agotó a mitad de un grupo: se conserva lo mejor
+            # de ese grupo y de los que ya terminaron.
+            grupos.append(
+                {
+                    "mejor": dict(estado["mejor"]) if estado["mejor"] is not None else None,
+                    "precision": estado["precision"],
+                    "nodos": estado["nodos"],
+                    "hojas": estado["hojas"],
+                    "podas": estado["podas"],
+                    "tamano": len(opciones_grupo[ranuras[0]]),
+                }
+            )
+            incorporar()
+            estado.update(
+                mejor=global_mejor, precision=global_prec,
+                nodos=nodos, hojas=hojas, podas=podas,
+            )
+
+    detalle = {k: estado[k] for k in ("nodos", "hojas", "podas")}
+    if grupos:
+        detalle["grupos"] = [
+            {k: g[k] for k in ("nodos", "hojas", "podas", "tamano", "precision")}
+            for g in grupos
+        ]
+    return ResultadoBusqueda(
+        "backtracking_reglas", estado["mejor"], max(estado["precision"], 0.0),
+        consultor.generaciones, agotado, detalle,
+    )
+
+
 def mejores_opciones(registro, opciones, ranuras, tope, n):
     """Conserva las `tope` opciones con mejor precisión observada sobre `n` instancias.
 
