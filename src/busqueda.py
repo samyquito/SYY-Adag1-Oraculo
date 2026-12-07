@@ -127,13 +127,134 @@ def descartar_con_trazas(medidas, actual, margen):
 
 
 def ascenso_coordenadas(consultor, opciones, inicial, ranuras=RANURAS, max_pasadas=3,
-                        n=None, filtro=None):
+                        n=None, filtro=None, regla=None):
     """Ascenso por coordenadas: mejora una ranura a la vez hasta converger.
 
     Solo cambia de opción ante una mejora estricta. `filtro(ranura, medidas, actual)`
     es opcional y devuelve las opciones a retirar, como `descartar_con_trazas`.
-    Costo por pasada, sin caché: `Σ k_i · n` generaciones.
+    `regla` selecciona una de las variantes individuales (1, 2 o 3); si no se
+    indica, conserva el comportamiento original. Costo por pasada, sin caché:
+    `Σ k_i · n` generaciones.
     """
+    if regla is not None and (type(regla) is not int or regla not in (1, 2, 3)):
+        raise ValueError("regla debe ser 1, 2, 3 o None")
+
+    if regla is not None:
+        actual = dict(inicial)
+        mejor_config = None
+        mejor_precision = -1.0
+        agotado = False
+        pasadas = []
+
+        try:
+            mejor_precision = consultor.medir(actual, n).precision
+            mejor_config = dict(actual)
+        except PresupuestoAgotado:
+            agotado = True
+        precision_inicial = mejor_precision
+
+        def medir(config):
+            nonlocal mejor_config, mejor_precision
+            precision = consultor.medir(config, n).precision
+            if precision > mejor_precision:
+                mejor_config = dict(config)
+                mejor_precision = precision
+            return precision
+
+        def buscar_en_grupo(config_inicio, precision_inicio, grupo, etiqueta):
+            config_actual = dict(config_inicio)
+            precision_actual = precision_inicio
+            for pasada in range(1, max_pasadas + 1):
+                vecinos = []
+                for ranura in grupo:
+                    for opcion in opciones[ranura]:
+                        if opcion == config_actual[ranura]:
+                            continue
+                        candidato = {**config_actual, ranura: opcion}
+                        vecinos.append((candidato, medir(candidato)))
+                if not vecinos:
+                    break
+                ganador, precision_ganadora = max(
+                    vecinos, key=lambda par: par[1]
+                )
+                cambios = precision_ganadora > precision_actual
+                if cambios:
+                    config_actual = ganador
+                    precision_actual = precision_ganadora
+                pasadas.append(
+                    {
+                        "pasada": pasada,
+                        "grupo": etiqueta,
+                        "cambios": int(cambios),
+                        "precision": precision_actual,
+                    }
+                )
+                if not cambios:
+                    break
+            return config_actual, precision_actual
+
+        if not agotado:
+            try:
+                if regla == 1:
+                    buscar_en_grupo(actual, mejor_precision, ranuras, list(ranuras))
+                elif regla == 2:
+                    caminos = [(dict(actual), mejor_precision)]
+                    vistos = {_clave(actual)}
+                    for pasada in range(1, max_pasadas + 1):
+                        candidatos = list(caminos)
+                        nuevos = 0
+                        for config_camino, _ in caminos:
+                            for ranura in ranuras:
+                                medidas = []
+                                for opcion in opciones[ranura]:
+                                    candidato = {**config_camino, ranura: opcion}
+                                    medidas.append((candidato, medir(candidato)))
+                                mejores = sorted(
+                                    medidas, key=lambda par: par[1], reverse=True
+                                )[:2]
+                                for candidato, precision in mejores:
+                                    clave = _clave(candidato)
+                                    if clave not in vistos:
+                                        vistos.add(clave)
+                                        candidatos.append((candidato, precision))
+                                        nuevos += 1
+                        if not nuevos:
+                            break
+                        unicos = {_clave(c): (c, p) for c, p in candidatos}
+                        caminos = sorted(
+                            unicos.values(), key=lambda par: par[1], reverse=True
+                        )[:2]
+                        pasadas.append(
+                            {
+                                "pasada": pasada,
+                                "caminos": len(caminos),
+                                "nuevos": nuevos,
+                                "precision": mejor_precision,
+                            }
+                        )
+                else:
+                    corte = (len(ranuras) + 1) // 2
+                    grupos = [
+                        (list(ranuras[:corte]), "primero"),
+                        (list(ranuras[corte:]), "segundo"),
+                    ]
+                    for grupo, etiqueta in grupos:
+                        if grupo:
+                            buscar_en_grupo(
+                                actual, precision_inicial, grupo, etiqueta
+                            )
+            except PresupuestoAgotado:
+                agotado = True
+
+        return ResultadoBusqueda(
+            f"ascenso_regla_{regla}",
+            mejor_config if mejor_config is not None else dict(inicial),
+            max(mejor_precision, 0.0),
+            consultor.generaciones,
+            agotado,
+            {"pasadas": pasadas},
+        )
+
     actual = dict(inicial)
     activas = {r: list(opciones[r]) for r in ranuras}
     pasadas, descartes = [], []

@@ -83,6 +83,40 @@ def test_ascenso_recupera_el_optimo_cuando_las_ranuras_son_independientes():
     assert not r.agotado
 
 
+@pytest.mark.parametrize("regla", [1, 2, 3])
+def test_ascenso_admite_las_tres_reglas_sin_perder_la_configuracion_inicial(regla):
+    o = caso()
+    inicial = peor_inicio(o)
+    precision_inicial = o.evaluar(inicial).precision
+    r = ascenso_coordenadas(
+        consultor(o), o.opciones, inicial, max_pasadas=10, regla=regla
+    )
+    assert r.metodo == f"ascenso_regla_{regla}"
+    assert r.precision >= precision_inicial
+    assert not r.agotado
+
+
+def test_regla_2_conserva_hasta_dos_caminos_y_regla_3_busca_ambos_grupos():
+    o = caso()
+    inicial = peor_inicio(o)
+    r2 = ascenso_coordenadas(
+        consultor(o), o.opciones, inicial, max_pasadas=2, regla=2
+    )
+    r3 = ascenso_coordenadas(
+        consultor(o), o.opciones, inicial, max_pasadas=2, regla=3
+    )
+    assert all(1 <= pasada["caminos"] <= 2 for pasada in r2.detalle["pasadas"])
+    assert {pasada["grupo"] for pasada in r3.detalle["pasadas"]} == {
+        "primero", "segundo"
+    }
+
+
+def test_ascenso_rechaza_reglas_desconocidas():
+    o = caso()
+    with pytest.raises(ValueError, match="regla debe ser"):
+        ascenso_coordenadas(consultor(o), o.opciones, peor_inicio(o), regla=4)
+
+
 def test_ascenso_primera_pasada_cuesta_a_lo_sumo_suma_de_k_por_n():
     o = caso(k=4, n=20)
     c = consultor(o)

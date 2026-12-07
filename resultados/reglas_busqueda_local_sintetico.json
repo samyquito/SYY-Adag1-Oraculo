@@ -1,0 +1,224 @@
+{
+  "tipo_datos": "oraculo_sintetico (validacion local; no son los datos reales del equipo)",
+  "semilla": 3,
+  "instancias": 40,
+  "opciones_por_ranura": 4,
+  "configuracion_inicial": {
+    "rol": 0,
+    "estrategia": 3,
+    "formato": 0,
+    "estilo": 0,
+    "cierre": 3,
+    "temperatura": 0.0
+  },
+  "precision_inicial": 0.125,
+  "resultados": [
+    {
+      "regla": 1,
+      "metodo": "ascenso_regla_1",
+      "configuracion": {
+        "rol": 3,
+        "estrategia": 2,
+        "formato": 3,
+        "estilo": 3,
+        "cierre": 2,
+        "temperatura": 0.0
+      },
+      "precision": 1.0,
+      "generaciones": 2880,
+      "presupuesto_agotado": false,
+      "detalle": {
+        "pasadas": [
+          {
+            "pasada": 1,
+            "grupo": [
+              "rol",
+              "estrategia",
+              "formato",
+              "estilo",
+              "cierre"
+            ],
+            "cambios": 1,
+            "precision": 0.225
+          },
+          {
+            "pasada": 2,
+            "grupo": [
+              "rol",
+              "estrategia",
+              "formato",
+              "estilo",
+              "cierre"
+            ],
+            "cambios": 1,
+            "precision": 0.325
+          },
+          {
+            "pasada": 3,
+            "grupo": [
+              "rol",
+              "estrategia",
+              "formato",
+              "estilo",
+              "cierre"
+            ],
+            "cambios": 1,
+            "precision": 0.5
+          },
+          {
+            "pasada": 4,
+            "grupo": [
+              "rol",
+              "estrategia",
+              "formato",
+              "estilo",
+              "cierre"
+            ],
+            "cambios": 1,
+            "precision": 0.75
+          },
+          {
+            "pasada": 5,
+            "grupo": [
+              "rol",
+              "estrategia",
+              "formato",
+              "estilo",
+              "cierre"
+            ],
+            "cambios": 1,
+            "precision": 1.0
+          },
+          {
+            "pasada": 6,
+            "grupo": [
+              "rol",
+              "estrategia",
+              "formato",
+              "estilo",
+              "cierre"
+            ],
+            "cambios": 0,
+            "precision": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "regla": 2,
+      "metodo": "ascenso_regla_2",
+      "configuracion": {
+        "rol": 3,
+        "estrategia": 2,
+        "formato": 3,
+        "estilo": 3,
+        "cierre": 2,
+        "temperatura": 0.0
+      },
+      "precision": 1.0,
+      "generaciones": 4600,
+      "presupuesto_agotado": false,
+      "detalle": {
+        "pasadas": [
+          {
+            "pasada": 1,
+            "caminos": 2,
+            "nuevos": 10,
+            "precision": 0.225
+          },
+          {
+            "pasada": 2,
+            "caminos": 2,
+            "nuevos": 16,
+            "precision": 0.325
+          },
+          {
+            "pasada": 3,
+            "caminos": 2,
+            "nuevos": 10,
+            "precision": 0.5
+          },
+          {
+            "pasada": 4,
+            "caminos": 2,
+            "nuevos": 10,
+            "precision": 0.75
+          },
+          {
+            "pasada": 5,
+            "caminos": 2,
+            "nuevos": 8,
+            "precision": 1.0
+          },
+          {
+            "pasada": 6,
+            "caminos": 2,
+            "nuevos": 7,
+            "precision": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "regla": 3,
+      "metodo": "ascenso_regla_3",
+      "configuracion": {
+        "rol": 3,
+        "estrategia": 2,
+        "formato": 3,
+        "estilo": 0,
+        "cierre": 3,
+        "temperatura": 0.0
+      },
+      "precision": 0.45,
+      "generaciones": 1480,
+      "presupuesto_agotado": false,
+      "detalle": {
+        "pasadas": [
+          {
+            "pasada": 1,
+            "grupo": "primero",
+            "cambios": 1,
+            "precision": 0.225
+          },
+          {
+            "pasada": 2,
+            "grupo": "primero",
+            "cambios": 1,
+            "precision": 0.325
+          },
+          {
+            "pasada": 3,
+            "grupo": "primero",
+            "cambios": 1,
+            "precision": 0.45
+          },
+          {
+            "pasada": 4,
+            "grupo": "primero",
+            "cambios": 0,
+            "precision": 0.45
+          },
+          {
+            "pasada": 1,
+            "grupo": "segundo",
+            "cambios": 1,
+            "precision": 0.175
+          },
+          {
+            "pasada": 2,
+            "grupo": "segundo",
+            "cambios": 1,
+            "precision": 0.275
+          },
+          {
+            "pasada": 3,
+            "grupo": "segundo",
+            "cambios": 0,
+            "precision": 0.275
+          }
+        ]
+      }
+    }
+  ]
+}
