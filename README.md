@@ -44,7 +44,7 @@ el ascenso por coordenadas y el backtracking agotaron el presupuesto antes de te
     │   ├── busqueda.py           # backtracking, halving y coordenadas
     │   ├── nuevos.py             # recocido simulado, reparto uniforme, UCB1 y oráculo con interacciones
     │   └── oraculo_sintetico.py  # oráculo simulado para pruebas
-    ├── tests/                # 52 pruebas sin GPU
+    ├── tests/                # 56 pruebas sin GPU
     ├── resultados/           # corrida real (registro_*.json) y experimentos sintéticos (e*.json)
     ├── figuras/              # figuras de la segunda entrega
     └── docs/
@@ -85,6 +85,21 @@ Todos los experimentos usan instancias sintéticas con semilla fija, por lo que 
 de generaciones son exactamente reproducibles. Los tiempos dependen de la máquina, pero el
 cociente t/f debe mantenerse aproximadamente constante.
 
+## Sustentación individual: eliminación sucesiva (reglas 1, 2 y 3)
+
+Rama `individual-yahir-eliminacion-sucesiva`. Se cambió una sola función, `successive_halving` en
+`src/busqueda.py`, que ahora recibe `regla` (`None` es el comportamiento de la entrega):
+
+| `regla` | Qué hace |
+| --- | --- |
+| 1 | Al salir de la última ronda prueba cambiar el índice de una sola ranura de la ganadora; si la precisión sobre las 100 instancias sube, la acepta y sigue hasta que ningún cambio suba (o se agote `B`). |
+| 2 | La última ronda conserva las dos configuraciones de mayor precisión y devuelve la mejor de las dos. |
+| 3 | Parte los candidatos en dos listas, corre la eliminación en cada una y devuelve la de mayor precisión. |
+
+Para correrlo sobre el mismo dato, abrir `notebooks/03_individual_eliminacion_sucesiva.ipynb` en Colab
+(T4 GPU) y ejecutar en orden. Cada corrida imprime su salida y la guarda como `individual_reglaN.txt`.
+Las pruebas de las reglas están en `tests/test_busqueda.py`.
+
 ## Entorno
 
 - Pruebas locales: Python 3.12 (probado con 3.12.5), sin GPU.
@@ -96,7 +111,7 @@ cociente t/f debe mantenerse aproximadamente constante.
 Pruebas con el oráculo sintético, sin GPU:
 
     pip install pytest
-    python -m pytest              # 52 pruebas, unos segundos
+    python -m pytest              # 56 pruebas, unos segundos
 
 Experimentos de la segunda entrega, en CPU:
 

@@ -227,35 +227,78 @@ def muestrear_configs(opciones, tamano, semilla=0, ranuras=RANURAS, temperaturas
     return configs
 
 
-def successive_halving(consultor, candidatos, n0, n_max=None):
+def successive_halving(consultor, candidatos, n0, n_max=None, regla=None):
     """Divide y vencerás por rondas, con tope `n_r = min(n0·2^r, n_max)`.
 
     El tope es necesario: sin él, `n_r` supera las instancias disponibles. Cada ronda
     conserva `max(1, ⌊|vivos|/2⌋)` configuraciones, la misma regla de
     `costo_successive_halving`. Los empates conservan el orden de la ronda anterior.
+
+    `regla` (sustentación individual; `None` es el comportamiento de la entrega):
+      1. Al salir de la última ronda se prueba cambiar el índice de una sola ranura de la
+         ganadora. Si la precisión sobre las `n_max` instancias sube, se acepta, y se sigue
+         hasta que ningún cambio suba (o se agote el presupuesto).
+      2. La última ronda conserva las dos configuraciones de mayor precisión y devuelve la
+         mejor de esas dos, medidas con `n_max` instancias.
+      3. Los candidatos se parten en dos listas; la eliminación corre en cada una y se
+         devuelve la de mayor precisión.
     """
+    if regla == 3 and len(candidatos) > 1:
+        mitad = len(candidatos) // 2
+        r1 = successive_halving(consultor, candidatos[:mitad], n0, n_max)
+        r2 = successive_halving(consultor, candidatos[mitad:], n0, n_max)
+        g = r1 if r1.precision >= r2.precision else r2
+        return ResultadoBusqueda(
+            "successive_halving", g.mejor, g.precision, consultor.generaciones,
+            r1.agotado or r2.agotado,
+            {"rondas": r1.detalle["rondas"] + r2.detalle["rondas"],
+             "mitades": [r1.precision, r2.precision]},
+        )
+
     n_max = len(consultor.instancias) if n_max is None else min(n_max, len(consultor.instancias))
+    piso = 2 if regla == 2 else 1  # regla 2: la última ronda conserva dos
     vivos = [dict(c) for c in candidatos]
     rondas = []
     agotado = False
     r = 0
     ultimas = {}
+    precision = None
 
     try:
-        while len(vivos) > 1:
+        while len(vivos) > piso:
             n_r = min(n0 * 2**r, n_max)
             medidas = [(c, consultor.medir(c, n_r)) for c in vivos]
             medidas.sort(key=lambda par: par[1].precision, reverse=True)
             ultimas = {_clave(c): m.precision for c, m in medidas}
-            vivos = [c for c, _ in medidas[: max(1, len(vivos) // 2)]]
+            vivos = [c for c, _ in medidas[: max(piso, len(vivos) // 2)]]
             rondas.append(
                 {"ronda": r, "n_r": n_r, "candidatos": len(medidas), "mejor": medidas[0][1].precision}
             )
             r += 1
-        precision = consultor.medir(vivos[0], n_max).precision
+        if regla == 2 and len(vivos) == 2:
+            finales = [(c, consultor.medir(c, n_max)) for c in vivos]
+            finales.sort(key=lambda par: par[1].precision, reverse=True)
+            vivos = [finales[0][0]]
+            precision = finales[0][1].precision
+            rondas.append({"ronda": r, "n_r": n_max, "candidatos": 2, "mejor": precision})
+        else:
+            precision = consultor.medir(vivos[0], n_max).precision
+        if regla == 1:
+            mejora = True
+            while mejora:
+                mejora = False
+                for ranura in RANURAS:
+                    for indice in range(8):  # índices 0 a 7 de cada ranura
+                        if indice == vivos[0][ranura]:
+                            continue
+                        vecino = {**vivos[0], ranura: indice}
+                        p = consultor.medir(vecino, n_max).precision
+                        if p > precision:
+                            vivos[0], precision, mejora = vecino, p, True
     except PresupuestoAgotado:
         agotado = True
-        precision = ultimas.get(_clave(vivos[0]), 0.0)
+        if precision is None:
+            precision = ultimas.get(_clave(vivos[0]), 0.0)
 
     return ResultadoBusqueda(
         "successive_halving", vivos[0], precision, consultor.generaciones, agotado,

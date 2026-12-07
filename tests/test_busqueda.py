@@ -273,3 +273,39 @@ def test_validar_entrega_acepta_el_formato_correcto():
 def test_validar_entrega_rechaza_formatos_invalidos(cambio):
     with pytest.raises(ValueError):
         validar_entrega({**ENTREGA, **cambio})
+
+
+# ---------------------------------------------------------------- sustentación individual: reglas de SH
+def _sh_con_regla(regla, presupuesto=None):
+    o = caso(k=8, n=100)
+    c = consultor(o, presupuesto)
+    candidatos = muestrear_configs(o.opciones, 64, semilla=3, temperaturas=(0.0, 0.3, 0.7))
+    return successive_halving(c, candidatos, 2, 100, regla=regla), candidatos, c
+
+
+def test_regla_none_es_el_comportamiento_de_la_entrega():
+    r_base, candidatos, _ = _sh_con_regla(None)
+    o = caso(k=8, n=100)
+    r_explicito = successive_halving(consultor(o), candidatos, 2, 100)
+    assert (r_base.mejor, r_base.precision) == (r_explicito.mejor, r_explicito.precision)
+
+
+def test_regla_1_nunca_baja_la_precision_de_la_ganadora():
+    base, _, _ = _sh_con_regla(None)
+    r1, _, _ = _sh_con_regla(1)
+    assert r1.precision >= base.precision
+    assert all(0 <= r1.mejor[r] <= 7 for r in RANURAS)
+
+
+def test_regla_2_devuelve_la_mejor_de_las_dos_ultimas():
+    r2, candidatos, _ = _sh_con_regla(2)
+    assert r2.mejor in candidatos
+    assert r2.detalle["rondas"][-1]["candidatos"] == 2
+    assert r2.detalle["rondas"][-1]["n_r"] == 100
+
+
+def test_regla_3_corre_en_dos_listas_y_devuelve_la_mejor():
+    r3, candidatos, _ = _sh_con_regla(3)
+    assert len(r3.detalle["mitades"]) == 2
+    assert r3.precision == max(r3.detalle["mitades"])
+    assert r3.mejor in candidatos
