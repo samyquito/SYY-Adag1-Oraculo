@@ -1,0 +1,10 @@
+Yahir Rangel · Eliminación sucesiva · regla 1
+candidatos: 128 · B = 1803 · instancias de búsqueda: 100
+{'rol': 7, 'estrategia': 0, 'formato': 0, 'estilo': 2, 'cierre': 1, 'temperatura': 0.7} 16.0% 1768 generaciones (presupuesto agotado)
+{'ronda': 0, 'n_r': 2, 'candidatos': 128, 'mejor': 0.5}
+{'ronda': 1, 'n_r': 4, 'candidatos': 64, 'mejor': 0.25}
+{'ronda': 2, 'n_r': 8, 'candidatos': 32, 'mejor': 0.125}
+{'ronda': 3, 'n_r': 16, 'candidatos': 16, 'mejor': 0.125}
+{'ronda': 4, 'n_r': 32, 'candidatos': 8, 'mejor': 0.09375}
+{'ronda': 5, 'n_r': 64, 'candidatos': 4, 'mejor': 0.171875}
+{'ronda': 6, 'n_r': 100, 'candidatos': 2, 'mejor': 0.16}
